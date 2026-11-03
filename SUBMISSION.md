@@ -8,7 +8,7 @@ Save real screenshots from your own running session in `screenshots/`:
 
 1. `http-server.png` - terminal showing `HTTP Server running at http://localhost:3000`.
 2. `static-home.png` - browser showing `http://localhost:3000/home`.
-3. `echoapi-crud.png` - EchoAPI showing successful GET, POST, PUT, and DELETE requests to `http://localhost:4000/books` (include status codes and responses).
+3. `echoapi-crud.png` - EchoAPI showing successful GET, GET-by-ID, POST, PUT, and DELETE requests to `http://localhost:4000/books` (include status codes and responses). Import and run `api-tests/EchoAPI-Library-Books.postman_collection.json` to prepare the requests.
 4. `github-commits.png` - GitHub repository page for `MT1-LABEXAM` showing its commit history.
 
 Do not use placeholder or sample images as evidence; capture the actual running app and your own repository.

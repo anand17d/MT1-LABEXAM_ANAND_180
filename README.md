@@ -59,6 +59,8 @@ The browser page at `http://localhost:3000/home` uses the Express API to list, a
 
 Use EchoAPI or curl against `http://localhost:4000/books` with GET, POST, PUT, and DELETE. For example, update or delete a sample item with `/books/1`. Missing IDs return 404; invalid JSON data returns 400.
 
+An importable EchoAPI/Postman Collection v2.1 is included at `api-tests/EchoAPI-Library-Books.postman_collection.json`. In EchoAPI, import that collection and send its requests in order: GET all, GET by ID, POST the exam's `Clean Code` sample, PUT book 1, then DELETE book 1. Start `expressApp.js` first. Capture your EchoAPI results for the submission evidence folder.
+
 ## Project structure
 
 ```text
@@ -66,6 +68,8 @@ MT1-LABEXAM/
 |-- expressApp.js
 |-- httpServer.js
 |-- package.json
+|-- api-tests/
+|   `-- EchoAPI-Library-Books.postman_collection.json
 |-- public/
 |   `-- index.html
 `-- screenshots/
