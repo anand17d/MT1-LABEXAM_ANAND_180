@@ -2,6 +2,15 @@ import express from 'express';
 
 const app = express();
 const PORT = 4000;
+// The web page is served by the separate HTTP server on port 3000.
+// Allow that origin to call this API from the browser.
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json());
 
 let books = [
