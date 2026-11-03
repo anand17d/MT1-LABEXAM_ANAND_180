@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Library Book Management</title>
+  <style>
+    :root { font-family: system-ui, Segoe UI, sans-serif; color: #17212b; background: #f3f6fa; }
+    body { margin: 0; } header { background: #143b5d; color: white; padding: 1.5rem max(1rem, calc((100% - 960px)/2)); }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; } .panel { background: white; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; box-shadow: 0 3px 14px #10263a12; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: .8rem; } input,button { font: inherit; padding: .65rem .8rem; border: 1px solid #c7d2df; border-radius: 7px; } button { background: #1769aa; color: white; border: 0; cursor: pointer; } button.danger { background: #a83232; }
+    table { width: 100%; border-collapse: collapse; } th,td { text-align: left; padding: .7rem .5rem; border-bottom: 1px solid #e4eaf0; } #notice { min-height: 1.5rem; color: #17623a; }
+  </style>
+</head>
+<body>
+  <header><h1>Library Book Management</h1><div>Node.js HTTP + Express REST API</div></header>
+  <main>
+    <section class="panel"><h2>Books</h2><p id="notice" role="status"></p><div id="books">Loading books…</div></section>
+    <section class="panel"><h2 id="form-title">Add a book</h2><form id="book-form"><input type="hidden" id="book-id"><div class="grid">
+      <input id="title" placeholder="Title" required><input id="author" placeholder="Author" required><input id="price" type="number" min="0" step="0.01" placeholder="Price" required><input id="category" placeholder="Category" required>
+    </div><p><button type="submit">Save book</button> <button type="button" id="cancel" hidden>Cancel edit</button></p></form></section>
+    <p>Static page served from <code>public/index.html</code> at <code>http://localhost:3000/home</code>. REST API: <code>http://localhost:4000/books</code>.</p>
+  </main>
+<script>
+const api = 'http://localhost:4000/books';
+const notice = document.querySelector('#notice');
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+async function loadBooks() {
+  const container = document.querySelector('#books');
+  try {
+    const response = await fetch(api);
+    if (!response.ok) throw new Error('Could not load books.');
+    const books = await response.json();
+    if (!books.length) { container.innerHTML = '<p>No books yet. Add one below.</p>'; return; }
+    container.innerHTML = `<table><thead><tr><th>Title</th><th>Author</th><th>Price</th><th>Category</th><th>Actions</th></tr></thead><tbody>${books.map((b) => `<tr><td>${escapeHtml(b.title)}</td><td>${escapeHtml(b.author)}</td><td>${Number(b.price).toFixed(2)}</td><td>${escapeHtml(b.category)}</td><td><button data-edit="${b.id}">Edit</button> <button class="danger" data-delete="${b.id}">Delete</button></td></tr>`).join('')}</tbody></table>`;
+    container.querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => editBook(books.find((b) => b.id === Number(button.dataset.edit)))));
+    container.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => deleteBook(button.dataset.delete)));
+  } catch (error) { container.innerHTML = `<p>${escapeHtml(error.message)} Start the Express server on port 4000.</p>`; }
+}
+function editBook(book) {
+  document.querySelector('#book-id').value = book.id;
+  for (const field of ['title', 'author', 'price', 'category']) document.querySelector(`#${field}`).value = book[field];
+  document.querySelector('#form-title').textContent = 'Edit a book'; document.querySelector('#cancel').hidden = false;
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+function resetForm() { document.querySelector('#book-form').reset(); document.querySelector('#book-id').value = ''; document.querySelector('#form-title').textContent = 'Add a book'; document.querySelector('#cancel').hidden = true; }
+document.querySelector('#cancel').addEventListener('click', resetForm);
+document.querySelector('#book-form').addEventListener('submit', async (event) => {
+  event.preventDefault(); const id = document.querySelector('#book-id').value;
+  const book = { title: document.querySelector('#title').value, author: document.querySelector('#author').value, price: Number(document.querySelector('#price').value), category: document.querySelector('#category').value };
+  try {
+    const response = await fetch(id ? `${api}/${id}` : api, { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book) });
+    const result = await response.json(); if (!response.ok) throw new Error(result.details?.join(' ') || result.error || 'Request failed.');
+    notice.textContent = result.message || 'Book saved.'; resetForm(); await loadBooks();
+  } catch (error) { notice.textContent = error.message; }
+});
+async function deleteBook(id) {
+  if (!window.confirm('Delete this book?')) return;
+  try { const response = await fetch(`${api}/${id}`, { method: 'DELETE' }); const result = await response.json(); if (!response.ok) throw new Error(result.error); notice.textContent = result.message; await loadBooks(); }
+  catch (error) { notice.textContent = error.message; }
+}
+loadBooks();
+</script>
+</body>
+</html>
