@@ -76,4 +76,4 @@ MT1-LABEXAM/
     `-- README.md
 ```
 
-Add screenshots of both servers and the API requests to `screenshots/` after running the project. The assignment's GitHub repository creation/push and student GitHub ID are account-specific submission steps; no credentials or account details are included here.
+Add screenshots of both servers and the API requests to `screenshots/` after running the project. The assignment's GitHub repository creation/push and student GitHub ID are account-specific submission steps; no credentials or account details are included here
